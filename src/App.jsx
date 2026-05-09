@@ -5,6 +5,8 @@ import Header from "./features/shared/components/Header";
 import RecipeDetails from "./pages/RecipeDetails";
 import CreateRecipe from "./pages/CreateRecipe";
 import EditRecipe from "./pages/EditRecipe";
+import Register from "./pages/Register";
+import Login from "./pages/Login";
 
 function App() {
   return (
@@ -16,9 +18,11 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/recipes" element={<Recipes />} />
+            <Route path="/login" element={<Login />} />
             <Route path="/recipes/:id" element={<RecipeDetails />} />
             <Route path="/recipes/:id/edit" element={<EditRecipe />} />
             <Route path="/create" element={<CreateRecipe />} />
+            <Route path="/register" element={<Register />} />
           </Routes>
         </main>
       </div>
