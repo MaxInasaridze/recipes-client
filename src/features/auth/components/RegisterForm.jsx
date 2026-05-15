@@ -1,174 +1,124 @@
-"use client";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link, useNavigate } from "react-router-dom";
+
 import { registerSchema } from "../validation/registerSchema";
-import { registerUser } from "../api/authApi";
+import { useAuth } from "../context/useAuth";
 
 const RegisterForm = () => {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerSchema),
   });
+  const { register: registerWithApi } = useAuth();
+  const navigate = useNavigate();
 
-const onSubmit = async (data) => {
-  try {
-    await registerUser(data);
-    console.log("User registered");
-    // TODO:
-    // redirect or show success
-  } catch (error) {
-    setError("root", {
-      message: error.message,
-    });
-  }
-};
+  const onSubmit = async (data) => {
+    try {
+      await registerWithApi(data);
+      navigate("/login", { replace: true });
+    } catch (error) {
+      setError("root", {
+        message: error.message,
+      });
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
-      <div className="bg-white border border-gray-200 rounded-2xl p-10 w-full max-w-md shadow-sm">
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 space-y-6"
+      >
+        <h2 className="text-2xl font-semibold text-center text-gray-800">
+          Create Account
+        </h2>
 
-        {/* Header */}
-        <div className="mb-8">
-          <span className="inline-block bg-violet-100 text-violet-700 text-xs font-medium px-3 py-1 rounded-full tracking-wide mb-4">
-            Free forever
-          </span>
-          <p className="text-xs uppercase tracking-widest text-gray-400 mb-1 font-medium">
-            Get started
+        {/* Global Error */}
+        {errors.root && (
+          <p className="text-red-500 text-sm text-center">
+            {errors.root.message}
           </p>
-          <h1 className="text-2xl font-semibold text-gray-900 leading-tight">
-            Create your account
-          </h1>
+        )}
+
+        {/* Username */}
+        <div>
+          <input
+            type="text"
+            placeholder="Username"
+            {...register("username")}
+            className="w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+          />
+          {errors.username && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.username.message}
+            </p>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        {/* Email */}
+        <div>
+          <input
+            type="email"
+            placeholder="Email"
+            {...register("email")}
+            className="w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+          />
+          {errors.email && (
+            <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+          )}
+        </div>
 
-          {/* Username */}
-          <div className="mb-4">
-            <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
-              Username
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. john_doe"
-              {...register("username")}
-              className={`w-full h-10 px-3 rounded-lg border bg-gray-50 text-sm text-gray-900 placeholder:text-gray-400
-                focus:outline-none focus:ring-2 focus:bg-white transition-all
-                ${errors.username
-                  ? "border-red-400 focus:ring-red-200"
-                  : "border-gray-200 focus:ring-violet-200 focus:border-violet-400"
-                }`}
-            />
-            {errors.username && (
-              <p className="mt-1.5 text-xs text-red-500">{errors.username.message}</p>
-            )}
-          </div>
+        {/* Password */}
+        <div>
+          <input
+            type="password"
+            placeholder="Password"
+            {...register("password")}
+            className="w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+          />
+          {errors.password && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.password.message}
+            </p>
+          )}
+        </div>
 
-          {/* Email */}
-          <div className="mb-4">
-            <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
-              Email address
-            </label>
-            <input
-              type="email"
-              placeholder="you@example.com"
-              {...register("email")}
-              className={`w-full h-10 px-3 rounded-lg border bg-gray-50 text-sm text-gray-900 placeholder:text-gray-400
-                focus:outline-none focus:ring-2 focus:bg-white transition-all
-                ${errors.email
-                  ? "border-red-400 focus:ring-red-200"
-                  : "border-gray-200 focus:ring-violet-200 focus:border-violet-400"
-                }`}
-            />
-            {errors.email && (
-              <p className="mt-1.5 text-xs text-red-500">{errors.email.message}</p>
-            )}
-          </div>
+        {/* Confirm Password */}
+        <div>
+          <input
+            type="password"
+            placeholder="Confirm Password"
+            {...register("confirmPassword")}
+            className="w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+          />
+          {errors.confirmPassword && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.confirmPassword.message}
+            </p>
+          )}
+        </div>
 
-          {/* Password row */}
-          <div className="grid grid-cols-2 gap-3 mb-6">
+        {/* Submit */}
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full bg-blue-600 text-white py-2 rounded-xl font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isSubmitting ? "Loading..." : "Register"}
+        </button>
 
-            {/* Password */}
-            <div>
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
-                Password
-              </label>
-              <input
-                type="password"
-                placeholder="Min. 8 chars"
-                {...register("password")}
-                className={`w-full h-10 px-3 rounded-lg border bg-gray-50 text-sm text-gray-900 placeholder:text-gray-400
-                  focus:outline-none focus:ring-2 focus:bg-white transition-all
-                  ${errors.password
-                    ? "border-red-400 focus:ring-red-200"
-                    : "border-gray-200 focus:ring-violet-200 focus:border-violet-400"
-                  }`}
-              />
-              {errors.password && (
-                <p className="mt-1.5 text-xs text-red-500">{errors.password.message}</p>
-              )}
-            </div>
-
-            {/* Confirm Password */}
-            <div>
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
-                Confirm
-              </label>
-              <input
-                type="password"
-                placeholder="Repeat"
-                {...register("confirmPassword")}
-                className={`w-full h-10 px-3 rounded-lg border bg-gray-50 text-sm text-gray-900 placeholder:text-gray-400
-                  focus:outline-none focus:ring-2 focus:bg-white transition-all
-                  ${errors.confirmPassword
-                    ? "border-red-400 focus:ring-red-200"
-                    : "border-gray-200 focus:ring-violet-200 focus:border-violet-400"
-                  }`}
-              />
-              {errors.confirmPassword && (
-                <p className="mt-1.5 text-xs text-red-500">{errors.confirmPassword.message}</p>
-              )}
-            </div>
-
-          </div>
-
-          {/* Divider */}
-          <div className="border-t border-gray-100 mb-5" />
-
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full h-11 bg-violet-700 hover:bg-violet-800 active:scale-[0.99] text-violet-50
-              rounded-lg text-sm font-medium tracking-wide transition-all
-              disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isSubmitting ? (
-              <span className="flex items-center justify-center gap-2">
-                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-                </svg>
-                Creating account...
-              </span>
-            ) : (
-              "Create account"
-            )}
-          </button>
-
-          {/* Footer */}
-          <p className="text-center text-sm text-gray-400 mt-5">
-            Already have an account?{" "}
-            <a href="/login" className="text-violet-600 hover:text-violet-800 font-medium transition-colors">
-              Log in
-            </a>
-          </p>
-
-        </form>
-      </div>
+        <p className="text-center text-sm text-gray-500">
+          Already have an account?{" "}
+          <Link to="/login" className="text-blue-600 hover:underline">
+            Login
+          </Link>
+        </p>
+      </form>
     </div>
   );
 };
